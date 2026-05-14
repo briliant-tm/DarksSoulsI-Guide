@@ -10,8 +10,11 @@
   ],
   "scripts": {
     "dev": "npm run dev -w apps/web",
+    "dev:desktop": "npm run dev -w apps/desktop",
+    "desktop": "npm run dev:desktop",
     "dev:all": "npm run dev --workspaces",
     "build": "npm run build --workspaces",
+    "build:desktop": "npm run build -w apps/desktop",
     "lint": "npm run lint --workspaces",
     "type-check": "npm run type-check --workspaces",
     "clean": "npm run clean --workspaces",
@@ -30,5 +33,9 @@
   "engines": {
     "node": ">=18.0.0",
     "npm": ">=9.0.0"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.11.0",
+    "@tauri-apps/cli": "^2.11.1"
   }
 }

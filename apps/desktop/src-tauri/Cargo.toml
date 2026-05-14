@@ -1,0 +1,8 @@
+[package]
+name = "darks-souls-desktop"
+version = "0.1.0"
+authors = ["Dark Souls Guide Team <no-reply@example.com>"]
+edition = "2021"
+
+[dependencies]
+tauri = { version = "1.6.3", features = [ "dialog-all", "path-all", "window-set-fullscreen", "notification-all", "fs-read-file", "shell-execute", "window-set-title", "fs-remove-file", "window-maximize", "window-unmaximize", "window-unminimize", "shell-open", "window-start-dragging", "window-close", "fs-write-file", "fs-rename-file", "window-create", "http-request", "window-set-decorations", "window-center", "window-hide", "fs-create-dir", "fs-copy-file", "window-set-size", "fs-read-dir", "window-set-position", "fs-remove-dir", "window-show", "window-minimize", "window-set-always-on-top"] }
