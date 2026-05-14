@@ -1,16 +1,45 @@
 import express, { Express, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import { initializeDatabase } from './db';
+import authRoutes from './routes/auth';
 
 // Load environment variables
 dotenv.config();
+
+// Initialize database
+initializeDatabase();
 
 const app: Express = express();
 const PORT = process.env.PORT || 3001;
 
 // Middleware
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+  origin: function(origin, callback) {
+    // Allow requests from localhost:3000 (web dev), tauri:// (desktop), and file:// (desktop)
+    const allowedOrigins = [
+      'http://localhost:3000',
+      'http://127.0.0.1:3000',
+      'http://localhost',
+      'http://127.0.0.1'
+    ];
+    
+    // Allow tauri protocol and file protocol
+    if (!origin || origin.includes('tauri://') || origin.startsWith('file://')) {
+      return callback(null, true);
+    }
+    
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    
+    // For development, allow all origins
+    if (process.env.NODE_ENV !== 'production') {
+      return callback(null, true);
+    }
+    
+    callback(new Error('Not allowed by CORS'));
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
@@ -29,40 +58,8 @@ app.get('/api/health', (req: Request, res: Response) => {
   });
 });
 
-// Auth routes (placeholder)
-app.post('/api/auth/login', (req: Request, res: Response) => {
-  res.json({
-    success: true,
-    data: {
-      accessToken: 'temp-token',
-      refreshToken: 'temp-refresh',
-      expiresIn: 3600
-    },
-    message: 'Login endpoint - implementation pending',
-    timestamp: new Date().toISOString()
-  });
-});
-
-app.post('/api/auth/register', (req: Request, res: Response) => {
-  res.json({
-    success: true,
-    data: {
-      accessToken: 'temp-token',
-      refreshToken: 'temp-refresh',
-      expiresIn: 3600
-    },
-    message: 'Register endpoint - implementation pending',
-    timestamp: new Date().toISOString()
-  });
-});
-
-app.post('/api/auth/logout', (req: Request, res: Response) => {
-  res.json({
-    success: true,
-    message: 'Logout successful',
-    timestamp: new Date().toISOString()
-  });
-});
+// Auth routes
+app.use('/api/auth', authRoutes);
 
 // Guide routes (placeholder)
 app.get('/api/guides/areas', (req: Request, res: Response) => {

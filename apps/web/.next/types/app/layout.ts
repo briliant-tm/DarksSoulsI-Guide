@@ -1,4 +1,4 @@
-// File: D:\Nitip Rafli\PABP\uas pabp\DarksSoulsI-Guide\apps\web\src\app\layout.tsx
+// File: E:\Kakak\kULIAH\pe a be peh\UAS lagih\DarksSoulsI-Guide\apps\web\src\app\layout.tsx
 import * as entry from '../../../src/app/layout.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

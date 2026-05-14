@@ -2,19 +2,36 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function LoginPage(): JSX.Element {
-  const [email, setEmail] = useState('');
+  const router = useRouter();
+  const { login, isLoading, error, clearError } = useAuth();
+  const [emailOrUsername, setEmailOrUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
-    setIsLoading(true);
-    // TODO: Implement login logic
-    setTimeout(() => setIsLoading(false), 1000);
+    setLocalError(null);
+    clearError();
+
+    if (!emailOrUsername || !password) {
+      setLocalError('Please fill in all fields');
+      return;
+    }
+
+    try {
+      await login(emailOrUsername, password);
+      router.push('/dashboard');
+    } catch (err: any) {
+      setLocalError(err.message || 'Login failed');
+    }
   };
+
+  const displayError = localError || error;
 
   return (
     <main className="min-h-screen w-full bg-dark-bg flex items-center justify-center pt-20 pb-20">
@@ -30,6 +47,16 @@ export default function LoginPage(): JSX.Element {
           </h1>
           <p className="text-ash text-center mb-8">Sign in to your account</p>
 
+          {displayError && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-6 p-4 bg-red-500/10 border border-red-500/50 text-red-400 rounded-lg text-sm"
+            >
+              {displayError}
+            </motion.div>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-ash-light text-sm font-medium mb-2">
@@ -37,10 +64,11 @@ export default function LoginPage(): JSX.Element {
               </label>
               <input
                 type="text"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={emailOrUsername}
+                onChange={(e) => setEmailOrUsername(e.target.value)}
                 placeholder="Enter your email or username"
                 className="w-full px-4 py-2 bg-dark-800 border border-dark-600 text-ash-light rounded-lg focus:outline-none focus:border-ember transition-colors"
+                disabled={isLoading}
                 required
               />
             </div>
@@ -55,6 +83,7 @@ export default function LoginPage(): JSX.Element {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
                 className="w-full px-4 py-2 bg-dark-800 border border-dark-600 text-ash-light rounded-lg focus:outline-none focus:border-ember transition-colors"
+                disabled={isLoading}
                 required
               />
             </div>
@@ -62,7 +91,7 @@ export default function LoginPage(): JSX.Element {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-2 bg-gradient-to-r from-ember to-ember-light text-dark-bg font-bold rounded-lg hover:shadow-ember-glow transition-all duration-300 disabled:opacity-50"
+              className="w-full py-2 bg-gradient-to-r from-ember to-ember-light text-dark-bg font-bold rounded-lg hover:shadow-ember-glow transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? 'Signing in...' : 'Sign In'}
             </button>
